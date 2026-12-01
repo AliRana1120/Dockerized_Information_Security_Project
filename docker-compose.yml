@@ -1,0 +1,53 @@
+
+services:
+
+  backend:
+    build:
+      context: ./cyberhouse_project
+      dockerfile: Dockerfile
+
+    container_name: cyberhouse_backend
+
+    env_file:
+      - .env.example
+
+    environment:
+      DATABASE_PATH: /data/db.sqlite3
+
+    volumes:
+      - cyberhouse_data:/data
+
+    expose:
+      - "8000"
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s=socket.create_connection(('127.0.0.1',8000),3); s.close()"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: cyberhouse_frontend
+
+    ports:
+      - "3000:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  cyberhouse_data:

@@ -1,0 +1,7 @@
+
+Django==5.1.4
+djangorestframework
+django-cors-headers
+bcrypt==4.2.1
+gunicorn==23.0.0
+whitenoise==6.8.2
