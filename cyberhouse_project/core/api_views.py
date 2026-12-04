@@ -1,3 +1,4 @@
+from django.db import connection
 import hashlib
 import bcrypt
 from django.contrib.auth import login, logout, authenticate
@@ -191,15 +192,56 @@ def api_dashboard_stats(request):
     })
 
 
+# @api_view(['GET'])
+# def api_documents(request):
+#     user = request.user
+#     all_docs = SecurityDocument.objects.all().order_by('-created_at')
+#     accessible = [d for d in all_docs if bell_lapadula_can_read(user, d)]
+#     denied_count = len(all_docs) - len(accessible)
+
+#     log_access(user, 'READ', 'API Documents List', request,
+#                f'Accessed {len(accessible)} docs, {denied_count} denied by BLP')
+
+#     return Response({
+#         'documents': DocumentSerializer(accessible, many=True).data,
+#         'denied_count': denied_count,
+#         'total_count': len(all_docs),
+#     })
+
+# incorrect version 1
+
 @api_view(['GET'])
 def api_documents(request):
     user = request.user
-    all_docs = SecurityDocument.objects.all().order_by('-created_at')
-    accessible = [d for d in all_docs if bell_lapadula_can_read(user, d)]
+    search = request.query_params.get('q', '')
+
+    table_name = SecurityDocument._meta.db_table
+
+    # INTENTIONALLY VULNERABLE: user input is directly
+    # inserted into the SQL query.
+    query = (
+        f"SELECT * FROM {table_name} "
+        f"WHERE title LIKE '%{search}%' "
+        "ORDER BY created_at DESC"
+    )
+
+    all_docs = list(SecurityDocument.objects.raw(query))
+
+    # Keep the existing Bell-LaPadula access control
+    accessible = [
+        doc for doc in all_docs
+        if bell_lapadula_can_read(user, doc)
+    ]
+
     denied_count = len(all_docs) - len(accessible)
 
-    log_access(user, 'READ', 'API Documents List', request,
-               f'Accessed {len(accessible)} docs, {denied_count} denied by BLP')
+    log_access(
+        user,
+        'READ',
+        'API Documents List',
+        request,
+        f'Accessed {len(accessible)} docs, {denied_count} denied by BLP'
+    )
 
     return Response({
         'documents': DocumentSerializer(accessible, many=True).data,

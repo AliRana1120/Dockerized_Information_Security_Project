@@ -7,6 +7,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    # vulnerable path 1
     path('documents/', views.documents_view, name='documents'),
     path('documents/<int:pk>/', views.document_detail, name='document_detail'),
     path('documents/create/', views.create_document, name='create_document'),
@@ -14,4 +15,5 @@ urlpatterns = [
     path('security-demo/', views.security_demo, name='security_demo'),
     path('hash-demo/', views.hash_demo, name='hash_demo'),
     path('access-logs/', views.access_logs, name='access_logs'),
+    
 ]

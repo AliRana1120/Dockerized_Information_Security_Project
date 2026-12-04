@@ -1,5 +1,6 @@
 import hashlib
 import bcrypt
+from django.views.decorators.http import require_GET
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
@@ -236,3 +237,4 @@ def access_logs(request):
     else:
         logs = AccessLog.objects.filter(user=user).order_by('-timestamp')[:50]
     return render(request, 'core/access_logs.html', {'logs': logs})
+

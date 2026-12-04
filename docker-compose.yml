@@ -5,6 +5,8 @@ services:
     build:
       context: ./cyberhouse_project
       dockerfile: Dockerfile
+    ports:
+        - "8000:8000"
 
     container_name: cyberhouse_backend
 
